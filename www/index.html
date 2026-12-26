@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>钻石收入记录</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8;
+    color: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+    min-height: 100vh;
+  }
+  .app {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 20px 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    height: fit-content;
+  }
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: -0.2px;
+  }
+  .field { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 6px;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 16px;
+    border: 1px solid #e2e4e8;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .15s;
+    background: #fafbfc;
+  }
+  input[type="number"]:focus {
+    border-color: #1a1a1a;
+    background: #fff;
+  }
+  .hint {
+    font-size: 12px;
+    color: #999;
+    margin-top: 5px;
+  }
+  .total-diamonds {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    background: #f0f1f3;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .total-diamonds .label { font-size: 13px; color: #666; }
+  .total-diamonds .value {
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-card {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f7f8fa;
+    border-radius: 12px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+  }
+  .result-row + .result-row {
+    border-top: 1px solid #ebedf0;
+    margin-top: 6px;
+    padding-top: 11px;
+  }
+  .result-label { font-size: 13px; color: #666; }
+  .result-value {
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-value.dim { font-size: 17px; font-weight: 500; color: #555; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    color: #888;
+    background: #eef0f3;
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>钻石收入记录</h1>
+
+  <div class="field">
+    <label>今日收益钻石</label>
+    <input type="number" id="today" placeholder="例如 200" min="0" step="1" inputmode="numeric">
+  </div>
+
+  <div class="field">
+    <label>历史累计钻石<span class="badge">之前攒的</span></label>
+    <input type="number" id="history" placeholder="不填则为 0" min="0" step="1" inputmode="numeric">
+  </div>
+
+  <div class="total-diamonds">
+    <span class="label">当前总钻石（自动求和）</span>
+    <span class="value" id="totalDiamonds">0</span>
+  </div>
+
+  <div class="field">
+    <label>100 个钻石价值多少元</label>
+    <input type="number" id="rate100" value="10" min="0" step="0.01" inputmode="decimal">
+    <div class="hint">抖音官方比例：100 钻 = 10 元，按实际兑现渠道修改</div>
+  </div>
+
+  <div class="field">
+    <label>今日开支（元）<span class="badge">选填</span></label>
+    <input type="number" id="expense" placeholder="不填则记为 0" min="0" step="0.01" inputmode="decimal">
+  </div>
+
+  <div class="result-card">
+    <div class="result-row">
+      <span class="result-label">钻石总价值</span>
+      <span class="result-value" id="totalValue">¥ 0.00</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">扣除今日开支后</span>
+      <span class="result-value dim" id="netValue">¥ 0.00</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const todayEl = $('today');
+  const historyEl = $('history');
+  const rate100El = $('rate100');
+  const expenseEl = $('expense');
+  const totalDiamondsEl = $('totalDiamonds');
+  const totalValueEl = $('totalValue');
+  const netValueEl = $('netValue');
+
+  function calc() {
+    const today = parseFloat(todayEl.value) || 0;
+    const history = parseFloat(historyEl.value) || 0;
+    const rate100 = parseFloat(rate100El.value) || 0;
+    const expense = parseFloat(expenseEl.value) || 0;
+
+    const totalDiamonds = today + history;
+    const total = (totalDiamonds / 100) * rate100;
+    const net = total - expense;
+
+    totalDiamondsEl.textContent = totalDiamonds.toLocaleString('zh-CN');
+    totalValueEl.textContent = '¥ ' + total.toFixed(2);
+    netValueEl.textContent = '¥ ' + net.toFixed(2);
+    netValueEl.style.color = net < 0 ? '#c0392b' : '#555';
+  }
+
+  const inputs = [todayEl, historyEl, rate100El, expenseEl];
+  inputs.forEach(el => el.addEventListener('input', () => {
+    calc();
+    save();
+  }));
+
+  const KEY = 'diamond_tracker_v3';
+  const saved = localStorage.getItem(KEY);
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      if (d.today !== undefined) todayEl.value = d.today;
+      if (d.history !== undefined) historyEl.value = d.history;
+      if (d.rate100 !== undefined) rate100El.value = d.rate100;
+      if (d.expense !== undefined) expenseEl.value = d.expense;
+    } catch (e) {}
+  }
+
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify({
+      today: todayEl.value,
+      history: historyEl.value,
+      rate100: rate100El.value,
+      expense: expenseEl.value
+    }));
+  }
+
+  calc();
+</script>
+</body>
+</html>
