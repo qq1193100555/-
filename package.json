@@ -1,12 +1,20 @@
 {
   "name": "diamond-tracker",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "@capacitor/core": "^6.0.0",
-    "@capacitor/android": "^6.0.0"
+  "description": "钻石账本：记录钻石收益与脚本跑法，对比哪种跑法更赚。",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "preview": "node tests/app-server.mjs",
+    "test": "node --test tests/api.test.mjs",
+    "deploy": "wrangler deploy",
+    "check": "node --check worker/index.js && node --check worker/lib.js && node --check www/app.js",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "create-admin": "node scripts/create-admin.mjs"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0"
+    "wrangler": "^4.170.0"
   }
 }
