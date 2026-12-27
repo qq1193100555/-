@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "diamond-tracker",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./www",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "diamond.qudao188.cn", "custom_domain": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "diamond-tracker-db-20261227",
+      "database_id": "40420472-ceb9-4b08-8252-794909c2e47a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
